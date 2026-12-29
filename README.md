@@ -2,14 +2,17 @@
 
 A mobile-first Vite + React demo app where a parent can view a child's location on an OpenStreetMap map, receive messages, call using saved phone numbers, and optionally set a circular safe border with crossing alerts.
 
-![Pac App Screenshot](docs/screenshot-parent.png)
+## Screenshots
+| Login | Parent View (Border Set) | Border Crossing Alert | Child View |
+| --- | --- | --- | --- |
+| ![Login Screen](docs/screenshot-1-login.png) | ![Parent View](docs/screenshot-2-parent-border.png) | ![Crossing Alert](docs/screenshot-3-alert.png) | ![Child View](docs/screenshot-4-child.png) |
 
 ## Download Windows `.exe`
 You can download the standalone portable Windows executable directly from GitHub:
 - **Latest Release:** https://github.com/SHRAVAN13-crypto/pac/releases/latest *(download `Pac-1.0.0.exe` and double-click to run — no installer needed)*
-- Every push to `main` or `v*` tag automatically builds and publishes a fresh `.exe` via GitHub Actions (`.github/workflows/build-exe.yml`).
+- Every `v*` tag push (or manual run under the **Actions** tab) builds and publishes a fresh `.exe` via GitHub Actions (`.github/workflows/build-exe.yml`).
 
-## Features (v1 — One-Phone Demo)
+## Features (v1 — One-Phone)
 - Phone-number login (no OTP or password, stays logged in via `localStorage`)
 - Switch between **Parent** and **Child** views
 - Leaflet + OpenStreetMap map showing the child's location
