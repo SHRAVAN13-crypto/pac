@@ -7,6 +7,9 @@ release-android
 android
 *.apk
 *.aab
+.env
+.env.*
+!.env.example
 *.local
 .DS_Store
 .vscode/*

@@ -1,4 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  clearRecaptcha,
+  formatFirebaseAuthError,
+  isRealSmsConfigured,
+  sendRealSmsOtp,
+} from '../utils/firebaseAuth.js';
 import {
   extractIndiaDigits,
   formatIndiaPhone,
@@ -6,17 +12,26 @@ import {
 } from '../utils/geo.js';
 import { IconShield } from './Icons.jsx';
 
-function generateOtp() {
+function generateDemoOtp() {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
 
 export default function LoginScreen({ onLogin }) {
+  const realSmsEnabled = isRealSmsConfigured();
+
   const [step, setStep] = useState('phone'); // 'phone' | 'otp'
   const [digits, setDigits] = useState('');
   const [generatedOtp, setGeneratedOtp] = useState('');
   const [otpInput, setOtpInput] = useState('');
   const [resendIn, setResendIn] = useState(0);
+  const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState('');
+
+  const confirmationRef = useRef(null);
+
+  useEffect(() => {
+    return () => clearRecaptcha();
+  }, []);
 
   useEffect(() => {
     if (step !== 'otp' || resendIn <= 0) return;
@@ -33,37 +48,79 @@ export default function LoginScreen({ onLogin }) {
     if (error) setError('');
   };
 
-  const handleSendOtp = (e) => {
+  const dispatchOtp = async () => {
+    const e164 = `+91${digits}`;
+    if (realSmsEnabled) {
+      setIsBusy(true);
+      setError('');
+      try {
+        const confirmation = await sendRealSmsOtp(e164, 'pac-recaptcha-container');
+        confirmationRef.current = confirmation;
+        setOtpInput('');
+        setResendIn(30);
+        setStep('otp');
+      } catch (err) {
+        setError(formatFirebaseAuthError(err));
+      } finally {
+        setIsBusy(false);
+      }
+      return;
+    }
+
+    // Fallback when Firebase secrets have not been configured yet.
+    setError('');
+    setGeneratedOtp(generateDemoOtp());
+    setOtpInput('');
+    setResendIn(30);
+    setStep('otp');
+  };
+
+  const handleSendOtp = async (e) => {
     e.preventDefault();
     if (digits.length < 10) {
-      setError(`Only ${digits.length} digits entered. Enter a full 10-digit Indian mobile number.`);
+      setError(
+        `Only ${digits.length} digits entered. Enter a full 10-digit Indian mobile number.`
+      );
       return;
     }
     if (!phoneIsValid) {
       setError('Indian mobile numbers must start with 6, 7, 8, or 9.');
       return;
     }
-    setError('');
-    setGeneratedOtp(generateOtp());
-    setOtpInput('');
-    setResendIn(30);
-    setStep('otp');
+    await dispatchOtp();
   };
 
-  const handleResendOtp = () => {
-    if (resendIn > 0) return;
-    setGeneratedOtp(generateOtp());
-    setOtpInput('');
-    setResendIn(30);
-    setError('');
+  const handleResendOtp = async () => {
+    if (resendIn > 0 || isBusy) return;
+    await dispatchOtp();
   };
 
-  const handleVerifyOtp = (e) => {
+  const handleVerifyOtp = async (e) => {
     e.preventDefault();
     if (otpInput.length !== 6) {
       setError('Please enter the full 6-digit OTP.');
       return;
     }
+
+    if (realSmsEnabled) {
+      if (!confirmationRef.current) {
+        setError('OTP session expired. Please resend a new SMS OTP.');
+        return;
+      }
+      setIsBusy(true);
+      setError('');
+      try {
+        await confirmationRef.current.confirm(otpInput);
+        clearRecaptcha();
+        onLogin(formatIndiaPhone(digits));
+      } catch (err) {
+        setError(formatFirebaseAuthError(err));
+      } finally {
+        setIsBusy(false);
+      }
+      return;
+    }
+
     if (otpInput !== generatedOtp) {
       setError('Incorrect OTP. Please enter the 6-digit demo OTP shown above.');
       return;
@@ -82,10 +139,22 @@ export default function LoginScreen({ onLogin }) {
           <h1>Pac</h1>
           <p className="login-subtitle">
             {step === 'phone'
-              ? 'Enter your 10-digit Indian mobile number to get an OTP.'
-              : `Enter the 6-digit OTP sent for ${formatIndiaPhone(digits)}.`}
+              ? realSmsEnabled
+                ? 'Enter your 10-digit Indian mobile number to receive a real SMS OTP.'
+                : 'Enter your 10-digit Indian mobile number to verify with OTP.'
+              : `Enter the 6-digit ${realSmsEnabled ? 'SMS ' : ''}OTP sent to ${formatIndiaPhone(digits)}.`}
           </p>
         </div>
+
+        {/* Invisible Firebase reCAPTCHA mount point */}
+        <div id="pac-recaptcha-container" />
+
+        {!realSmsEnabled && step === 'phone' && (
+          <div className="sms-mode-note" role="note">
+            Real SMS requires Firebase Phone Auth keys (<code>VITE_FIREBASE_*</code>).
+            Showing demo OTP until configured.
+          </div>
+        )}
 
         {step === 'phone' ? (
           <form onSubmit={handleSendOtp} className="login-form" noValidate>
@@ -106,6 +175,7 @@ export default function LoginScreen({ onLogin }) {
                 value={digits}
                 onChange={handlePhoneChange}
                 className="text-input phone-field"
+                disabled={isBusy}
                 autoFocus
               />
             </div>
@@ -119,20 +189,22 @@ export default function LoginScreen({ onLogin }) {
             <button
               type="submit"
               className="btn btn-primary btn-lg"
-              disabled={!phoneIsValid}
+              disabled={!phoneIsValid || isBusy}
             >
-              Send OTP
+              {isBusy ? 'Sending SMS...' : 'Send OTP'}
             </button>
           </form>
         ) : (
           <form onSubmit={handleVerifyOtp} className="login-form" noValidate>
-            <div className="otp-demo-box" role="status">
-              <span className="otp-demo-label">Demo OTP (no SMS sent)</span>
-              <strong className="otp-demo-code">{generatedOtp}</strong>
-            </div>
+            {!realSmsEnabled && (
+              <div className="otp-demo-box" role="status">
+                <span className="otp-demo-label">Demo OTP (Firebase not configured)</span>
+                <strong className="otp-demo-code">{generatedOtp}</strong>
+              </div>
+            )}
 
             <label htmlFor="pac-login-otp" className="field-label">
-              Enter 6-digit OTP
+              Enter 6-digit {realSmsEnabled ? 'SMS ' : ''}OTP
             </label>
             <input
               id="pac-login-otp"
@@ -147,6 +219,7 @@ export default function LoginScreen({ onLogin }) {
                 if (error) setError('');
               }}
               className="text-input otp-input"
+              disabled={isBusy}
               autoFocus
             />
             {error && <p className="field-error">{error}</p>}
@@ -154,16 +227,19 @@ export default function LoginScreen({ onLogin }) {
             <button
               type="submit"
               className="btn btn-primary btn-lg"
-              disabled={otpInput.length !== 6}
+              disabled={otpInput.length !== 6 || isBusy}
             >
-              Verify &amp; Continue
+              {isBusy ? 'Verifying...' : 'Verify & Continue'}
             </button>
 
             <div className="otp-actions-row">
               <button
                 type="button"
                 className="link-btn"
+                disabled={isBusy}
                 onClick={() => {
+                  clearRecaptcha();
+                  confirmationRef.current = null;
                   setStep('phone');
                   setOtpInput('');
                   setError('');
@@ -175,7 +251,7 @@ export default function LoginScreen({ onLogin }) {
                 type="button"
                 className="link-btn"
                 onClick={handleResendOtp}
-                disabled={resendIn > 0}
+                disabled={resendIn > 0 || isBusy}
               >
                 {resendIn > 0 ? `Resend OTP in ${resendIn}s` : 'Resend OTP'}
               </button>
@@ -184,7 +260,8 @@ export default function LoginScreen({ onLogin }) {
         )}
 
         <p className="login-footnote">
-          Version 1.0.3 one-phone demo &middot; All data stays in this browser.
+          Version 1.0.4 one-phone demo &middot;{' '}
+          {realSmsEnabled ? 'Real SMS OTP via Firebase.' : 'All data stays in this browser.'}
         </p>
       </div>
     </div>
