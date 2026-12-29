@@ -1,6 +1,8 @@
 node_modules
 dist
 dist-ssr
+release
+dist-electron
 *.local
 .DS_Store
 .vscode/*

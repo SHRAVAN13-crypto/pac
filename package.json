@@ -2,11 +2,15 @@
   "name": "pac",
   "private": true,
   "version": "1.0.0",
+  "description": "Pac — Child location & safety demo app (parent/child view with optional safe border)",
+  "author": "SHRAVAN13-crypto",
+  "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:exe": "vite build && electron-builder --win portable"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
@@ -15,6 +19,34 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
     "vite": "^6.0.5"
+  },
+  "build": {
+    "appId": "com.shravan13.pac",
+    "productName": "Pac",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "build/icon.ico",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "${productName}-${version}.exe"
+    }
   }
 }
