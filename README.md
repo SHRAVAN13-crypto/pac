@@ -7,10 +7,20 @@ A mobile-first Vite + React demo app where a parent can view a child's location 
 | --- | --- | --- | --- |
 | ![Login Screen](docs/screenshot-1-login.png) | ![Parent View](docs/screenshot-2-parent-border.png) | ![Crossing Alert](docs/screenshot-3-alert.png) | ![Child View](docs/screenshot-4-child.png) |
 
-## Download Windows `.exe`
-You can download the standalone portable Windows executable directly from GitHub:
-- **Latest Release:** https://github.com/SHRAVAN13-crypto/pac/releases/latest *(download `Pac-1.0.0.exe` and double-click to run — no installer needed)*
-- Every `v*` tag push (or manual run under the **Actions** tab) builds and publishes a fresh `.exe` via GitHub Actions (`.github/workflows/build-exe.yml`).
+## Download Windows `.exe` & Android `.aab`
+You can download ready-built packages directly from GitHub:
+- **Latest Release:** https://github.com/SHRAVAN13-crypto/pac/releases/latest
+  - **Windows:** `Pac-1.0.0.exe` — double-click to run (no installer needed)
+  - **Android:** `Pac-1.0.0-unsigned.aab` *(or signed `Pac-1.0.0.aab` when signing secrets are added)* — built with Capacitor + Gradle
+- Workflows in `.github/workflows/`:
+  - `build-exe.yml` — builds the Windows portable `.exe` on `windows-latest`
+  - `build-aab.yml` — builds the Android `.aab` on `ubuntu-latest`
+
+To sign the `.aab` automatically for **Google Play Store**, add these Repository Secrets in GitHub (**Settings → Secrets and variables → Actions**):
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
 
 ## Features (v1 — One-Phone)
 - Phone-number login (no OTP or password, stays logged in via `localStorage`)
