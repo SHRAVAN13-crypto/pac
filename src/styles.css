@@ -188,6 +188,63 @@ textarea {
   color: var(--text-subtle);
 }
 
+.field-helper.is-warn {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.otp-demo-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--amber-soft);
+  border: 1px dashed var(--primary);
+}
+
+.otp-demo-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--amber-ink);
+}
+
+.otp-demo-code {
+  font-size: 24px;
+  letter-spacing: 0.22em;
+  color: var(--primary-on);
+}
+
+.otp-input {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+}
+
+.otp-actions-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.link-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary-ink);
+  cursor: pointer;
+}
+
+.link-btn:disabled {
+  color: var(--text-subtle);
+  cursor: not-allowed;
+}
+
 .field-error {
   margin: 0;
   font-size: 13px;

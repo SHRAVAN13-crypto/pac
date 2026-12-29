@@ -20,14 +20,18 @@ export default function PhoneNumbersModal({
   );
   const [error, setError] = useState('');
 
+  const parentInvalid = parentDigits.length > 0 && !isValidIndiaPhone(parentDigits);
+  const childInvalid = childDigits.length > 0 && !isValidIndiaPhone(childDigits);
+  const hasInvalid = parentInvalid || childInvalid;
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (parentDigits && !isValidIndiaPhone(parentDigits)) {
-      setError('Parent number must be a valid 10-digit Indian mobile number (starts with 6-9).');
+    if (parentInvalid) {
+      setError('Parent number must be a full 10-digit Indian mobile number (starts with 6-9).');
       return;
     }
-    if (childDigits && !isValidIndiaPhone(childDigits)) {
-      setError('Child number must be a valid 10-digit Indian mobile number (starts with 6-9).');
+    if (childInvalid) {
+      setError('Child number must be a full 10-digit Indian mobile number (starts with 6-9).');
       return;
     }
     setError('');
@@ -54,7 +58,7 @@ export default function PhoneNumbersModal({
 
         {hint && <p className="modal-hint">{hint}</p>}
 
-        <form onSubmit={handleSubmit} className="modal-form">
+        <form onSubmit={handleSubmit} className="modal-form" noValidate>
           <label className="field-label" htmlFor="pac-parent-phone">
             Parent number (+91, 10 digits)
           </label>
@@ -76,6 +80,11 @@ export default function PhoneNumbersModal({
               className="text-input phone-field"
             />
           </div>
+          <p className={`field-helper ${parentInvalid ? 'is-warn' : ''}`}>
+            {parentInvalid
+              ? `${parentDigits.length}/10 digits — enter a valid 10-digit number starting with 6–9.`
+              : `${parentDigits.length}/10 digits`}
+          </p>
 
           <label className="field-label" htmlFor="pac-child-phone">
             Child number (+91, 10 digits)
@@ -98,15 +107,23 @@ export default function PhoneNumbersModal({
               className="text-input phone-field"
             />
           </div>
+          <p className={`field-helper ${childInvalid ? 'is-warn' : ''}`}>
+            {childInvalid
+              ? `${childDigits.length}/10 digits — enter a valid 10-digit number starting with 6–9.`
+              : `${childDigits.length}/10 digits`}
+          </p>
 
-          <p className="field-helper">India (+91) 10-digit mobile numbers only.</p>
           {error && <p className="field-error">{error}</p>}
 
           <div className="modal-actions">
             <button type="button" className="btn btn-ghost" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="btn btn-primary">
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={hasInvalid}
+            >
               Save Numbers
             </button>
           </div>
