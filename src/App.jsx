@@ -30,6 +30,7 @@ import {
   pointOutsideBorder,
   sanitizePhone,
 } from './utils/geo.js';
+import { requestCurrentLocation } from './utils/location.js';
 import { loadState, saveState } from './utils/storage.js';
 
 function formatTime(iso) {
@@ -60,6 +61,7 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [isLocating, setIsLocating] = useState(false);
   const [isWatchingLive, setIsWatchingLive] = useState(false);
+  const [recenterTrigger, setRecenterTrigger] = useState(0);
 
   const toastTimerRef = useRef(null);
   const watchIdRef = useRef(null);
@@ -248,40 +250,25 @@ export default function App() {
     setIsWatchingLive(true);
   }, [applyChildLocation, stopLiveWatch]);
 
-  const handleShareLocation = useCallback(() => {
-    if (!navigator.geolocation) {
-      showToast('GPS is not supported in this browser.');
-      return;
-    }
+  const handleShareLocation = useCallback(async () => {
     setIsLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setIsLocating(false);
-        const nextLoc = {
-          lat: Number(pos.coords.latitude.toFixed(6)),
-          lng: Number(pos.coords.longitude.toFixed(6)),
-          accuracy: Math.round(pos.coords.accuracy || 15),
-          updatedAt: new Date().toISOString(),
-          source: 'gps',
-        };
-        applyChildLocation(nextLoc, { sourceLabel: 'GPS' });
-        startLiveWatch();
-        showToast('Location shared and updated.');
-      },
-      (err) => {
-        setIsLocating(false);
-        if (err && err.code === 1) {
-          showToast('Location permission denied. Using current map point.');
-        } else {
-          showToast('Could not read GPS right now. Using current map point.');
-        }
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 0,
+    try {
+      const nextLoc = await requestCurrentLocation();
+      setIsLocating(false);
+      applyChildLocation(nextLoc, { sourceLabel: 'GPS' });
+      setRecenterTrigger((n) => n + 1);
+      startLiveWatch();
+      showToast('Moved to your current location.');
+    } catch (err) {
+      setIsLocating(false);
+      if (err && err.code === 1) {
+        showToast('Please allow location access to find your current location.');
+      } else if (err && err.code === 0) {
+        showToast('GPS is not supported on this device.');
+      } else {
+        showToast('Could not read GPS right now. Check location is turned on.');
       }
-    );
+    }
   }, [applyChildLocation, showToast, startLiveWatch]);
 
   const handleSimulateCrossing = useCallback(() => {
@@ -576,12 +563,25 @@ export default function App() {
               draftBorder={draftBorder}
               isEditingBorder={isEditingBorder}
               isOutsideBorder={isOutsideBorder}
+              recenterTrigger={recenterTrigger}
               onPickBorderCenter={(coords) => {
                 setDraftBorder((prev) =>
                   prev ? { ...prev, center: coords } : prev
                 );
               }}
             />
+
+            <button
+              type="button"
+              className="map-locate-btn"
+              onClick={handleShareLocation}
+              disabled={isLocating}
+              title="Search my current location"
+              aria-label="Search my current location"
+            >
+              <IconLocate width={16} height={16} />
+              <span>{isLocating ? 'Locating...' : 'Search Location'}</span>
+            </button>
 
             <div className="map-status-chip">
               {state.border ? (

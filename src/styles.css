@@ -531,6 +531,40 @@ textarea {
   pointer-events: none;
 }
 
+.map-locate-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 430;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--primary-border);
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--primary-ink);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(28, 20, 13, 0.16);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.08s ease;
+}
+
+.map-locate-btn:hover:not(:disabled) {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+}
+
+.map-locate-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.map-locate-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
 .pill-safe,
 .pill-alert,
 .pill-neutral {

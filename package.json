@@ -1,7 +1,7 @@
 {
   "name": "pac",
   "private": true,
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Pac — Child location & safety demo app (parent/child view with optional safe border)",
   "author": "SHRAVAN13-crypto",
   "main": "electron/main.cjs",
@@ -16,6 +16,7 @@
   "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/core": "^6.2.0",
+    "@capacitor/geolocation": "^6.0.0",
     "leaflet": "^1.9.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

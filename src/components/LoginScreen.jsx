@@ -184,7 +184,7 @@ export default function LoginScreen({ onLogin }) {
         )}
 
         <p className="login-footnote">
-          Version 1.0.2 one-phone demo &middot; All data stays in this browser.
+          Version 1.0.3 one-phone demo &middot; All data stays in this browser.
         </p>
       </div>
     </div>

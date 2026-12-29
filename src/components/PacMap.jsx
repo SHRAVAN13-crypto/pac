@@ -32,6 +32,7 @@ export default function PacMap({
   isEditingBorder,
   isOutsideBorder,
   onPickBorderCenter,
+  recenterTrigger = 0,
 }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -41,6 +42,7 @@ export default function PacMap({
   const onPickRef = useRef(onPickBorderCenter);
   const editingRef = useRef(isEditingBorder);
   const lastViewKeyRef = useRef('');
+  const lastRecenterRef = useRef(recenterTrigger);
 
   onPickRef.current = onPickBorderCenter;
   editingRef.current = isEditingBorder;
@@ -192,6 +194,17 @@ export default function PacMap({
     if (!el) return;
     el.classList.toggle('is-picking-border', isEditingBorder);
   }, [isEditingBorder]);
+
+  // Smoothly fly directly to the user's current location whenever Search Location is clicked.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || recenterTrigger === lastRecenterRef.current) return;
+    lastRecenterRef.current = recenterTrigger;
+    map.flyTo([childLocation.lat, childLocation.lng], 16, {
+      animate: true,
+      duration: 0.7,
+    });
+  }, [recenterTrigger, childLocation.lat, childLocation.lng]);
 
   return <div ref={containerRef} className="pac-map-canvas" />;
 }
