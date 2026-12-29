@@ -1,4 +1,9 @@
 import React, { useState } from 'react';
+import {
+  extractIndiaDigits,
+  formatIndiaPhone,
+  isValidIndiaPhone,
+} from '../utils/geo.js';
 
 export default function PhoneNumbersModal({
   parentPhone,
@@ -7,12 +12,29 @@ export default function PhoneNumbersModal({
   onClose,
   hint,
 }) {
-  const [parent, setParent] = useState(parentPhone || '');
-  const [child, setChild] = useState(childPhone || '');
+  const [parentDigits, setParentDigits] = useState(() =>
+    extractIndiaDigits(parentPhone)
+  );
+  const [childDigits, setChildDigits] = useState(() =>
+    extractIndiaDigits(childPhone)
+  );
+  const [error, setError] = useState('');
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSave({ parentPhone: parent.trim(), childPhone: child.trim() });
+    if (parentDigits && !isValidIndiaPhone(parentDigits)) {
+      setError('Parent number must be a valid 10-digit Indian mobile number (starts with 6-9).');
+      return;
+    }
+    if (childDigits && !isValidIndiaPhone(childDigits)) {
+      setError('Child number must be a valid 10-digit Indian mobile number (starts with 6-9).');
+      return;
+    }
+    setError('');
+    onSave({
+      parentPhone: parentDigits ? formatIndiaPhone(parentDigits) : '',
+      childPhone: childDigits ? formatIndiaPhone(childDigits) : '',
+    });
   };
 
   return (
@@ -34,30 +56,51 @@ export default function PhoneNumbersModal({
 
         <form onSubmit={handleSubmit} className="modal-form">
           <label className="field-label" htmlFor="pac-parent-phone">
-            Parent number (for Call Parent)
+            Parent number (+91, 10 digits)
           </label>
-          <input
-            id="pac-parent-phone"
-            type="tel"
-            inputMode="tel"
-            placeholder="e.g. +91 98765 00001"
-            value={parent}
-            onChange={(e) => setParent(e.target.value)}
-            className="text-input"
-          />
+          <div className="phone-input-group">
+            <span className="phone-prefix" aria-hidden="true">
+              +91
+            </span>
+            <input
+              id="pac-parent-phone"
+              type="tel"
+              inputMode="numeric"
+              maxLength={10}
+              placeholder="9876500001"
+              value={parentDigits}
+              onChange={(e) => {
+                setParentDigits(extractIndiaDigits(e.target.value));
+                if (error) setError('');
+              }}
+              className="text-input phone-field"
+            />
+          </div>
 
           <label className="field-label" htmlFor="pac-child-phone">
-            Child number (for Call Child)
+            Child number (+91, 10 digits)
           </label>
-          <input
-            id="pac-child-phone"
-            type="tel"
-            inputMode="tel"
-            placeholder="e.g. +91 98765 00002"
-            value={child}
-            onChange={(e) => setChild(e.target.value)}
-            className="text-input"
-          />
+          <div className="phone-input-group">
+            <span className="phone-prefix" aria-hidden="true">
+              +91
+            </span>
+            <input
+              id="pac-child-phone"
+              type="tel"
+              inputMode="numeric"
+              maxLength={10}
+              placeholder="9876500002"
+              value={childDigits}
+              onChange={(e) => {
+                setChildDigits(extractIndiaDigits(e.target.value));
+                if (error) setError('');
+              }}
+              className="text-input phone-field"
+            />
+          </div>
+
+          <p className="field-helper">India (+91) 10-digit mobile numbers only.</p>
+          {error && <p className="field-error">{error}</p>}
 
           <div className="modal-actions">
             <button type="button" className="btn btn-ghost" onClick={onClose}>

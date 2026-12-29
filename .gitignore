@@ -3,6 +3,10 @@ dist
 dist-ssr
 release
 dist-electron
+release-android
+android
+*.apk
+*.aab
 *.local
 .DS_Store
 .vscode/*

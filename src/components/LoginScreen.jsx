@@ -1,20 +1,29 @@
 import React, { useState } from 'react';
+import {
+  extractIndiaDigits,
+  formatIndiaPhone,
+  isValidIndiaPhone,
+} from '../utils/geo.js';
 import { IconShield } from './Icons.jsx';
 
 export default function LoginScreen({ onLogin }) {
-  const [phone, setPhone] = useState('');
+  const [digits, setDigits] = useState('');
   const [error, setError] = useState('');
+
+  const handleChange = (e) => {
+    const cleaned = extractIndiaDigits(e.target.value);
+    setDigits(cleaned);
+    if (error) setError('');
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const trimmed = phone.trim();
-    const digits = trimmed.replace(/\D/g, '');
-    if (digits.length < 4) {
-      setError('Please enter a valid phone number to continue.');
+    if (!isValidIndiaPhone(digits)) {
+      setError('Enter a valid 10-digit Indian mobile number (starts with 6, 7, 8, or 9).');
       return;
     }
     setError('');
-    onLogin(trimmed);
+    onLogin(formatIndiaPhone(digits));
   };
 
   return (
@@ -32,22 +41,28 @@ export default function LoginScreen({ onLogin }) {
 
         <form onSubmit={handleSubmit} className="login-form">
           <label htmlFor="pac-login-phone" className="field-label">
-            Phone number
+            Indian mobile number (10 digits)
           </label>
-          <input
-            id="pac-login-phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            placeholder="e.g. +91 98765 43210"
-            value={phone}
-            onChange={(e) => {
-              setPhone(e.target.value);
-              if (error) setError('');
-            }}
-            className="text-input"
-            autoFocus
-          />
+          <div className="phone-input-group">
+            <span className="phone-prefix" aria-hidden="true">
+              +91
+            </span>
+            <input
+              id="pac-login-phone"
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
+              maxLength={10}
+              placeholder="9876543210"
+              value={digits}
+              onChange={handleChange}
+              className="text-input phone-field"
+              autoFocus
+            />
+          </div>
+          <p className="field-helper">
+            {digits.length}/10 digits &middot; India (+91) only
+          </p>
           {error && <p className="field-error">{error}</p>}
 
           <button type="submit" className="btn btn-primary btn-lg">

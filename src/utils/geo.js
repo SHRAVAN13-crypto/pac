@@ -52,7 +52,30 @@ export function formatDistance(meters) {
   return `${(meters / 1000).toFixed(2)} km`;
 }
 
+export function extractIndiaDigits(raw) {
+  if (!raw) return '';
+  let digits = String(raw).replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) {
+    digits = digits.slice(2);
+  } else if (digits.length === 11 && digits.startsWith('0')) {
+    digits = digits.slice(1);
+  }
+  return digits.slice(0, 10);
+}
+
+export function isValidIndiaPhone(raw) {
+  const digits = extractIndiaDigits(raw);
+  return /^[6-9]\d{9}$/.test(digits);
+}
+
+export function formatIndiaPhone(raw) {
+  const digits = extractIndiaDigits(raw);
+  if (digits.length !== 10) return '';
+  return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+}
+
 export function sanitizePhone(phone) {
-  if (!phone) return '';
-  return String(phone).replace(/[^+\d]/g, '');
+  const digits = extractIndiaDigits(phone);
+  if (digits.length === 10) return `+91${digits}`;
+  return String(phone || '').replace(/[^+\d]/g, '');
 }

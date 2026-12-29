@@ -1,4 +1,4 @@
-name: Build Android AAB
+name: Build Android AAB and APK
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 jobs:
-  build-aab:
+  build-android:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -70,7 +70,7 @@ jobs:
                           shutil.copyfile(icon_src, target)
           EOF
 
-      - name: Build Android App Bundle (.aab)
+      - name: Build Android AAB and APK
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -78,10 +78,13 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           mkdir -p release-android
+          VERSION=$(node -p "require('./package.json').version")
           cd android
           chmod +x gradlew
-          ./gradlew bundleRelease
+          ./gradlew bundleRelease assembleDebug
           AAB_PATH="app/build/outputs/bundle/release/app-release.aab"
+          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          cp "$APK_PATH" "../release-android/Pac-${VERSION}.apk"
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > release.keystore
             jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
@@ -90,24 +93,26 @@ jobs:
               -keypass "$KEY_PASSWORD" \
               "$AAB_PATH" "$KEY_ALIAS"
             rm -f release.keystore
-            cp "$AAB_PATH" "../release-android/Pac-1.0.0.aab"
-            echo "Built SIGNED Pac-1.0.0.aab"
+            cp "$AAB_PATH" "../release-android/Pac-${VERSION}.aab"
+            echo "Built SIGNED Pac-${VERSION}.aab and Pac-${VERSION}.apk"
           else
-            cp "$AAB_PATH" "../release-android/Pac-1.0.0-unsigned.aab"
-            echo "Built UNSIGNED Pac-1.0.0-unsigned.aab (add ANDROID_KEYSTORE_* secrets to sign for Play Store)"
+            cp "$AAB_PATH" "../release-android/Pac-${VERSION}-unsigned.aab"
+            echo "Built UNSIGNED Pac-${VERSION}-unsigned.aab and Pac-${VERSION}.apk"
           fi
 
-      - name: Upload AAB as workflow artifact
+      - name: Upload AAB and APK as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Pac-Android-AAB
-          path: release-android/*.aab
+          name: Pac-Android-AAB-APK
+          path: release-android/*
 
-      - name: Publish AAB to GitHub Release
+      - name: Publish AAB and APK to GitHub Release
         if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
-          files: release-android/*.aab
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.1' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('Pac {0}', github.ref_name) || 'Pac v1.0.1' }}
+          files: release-android/*
+          make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

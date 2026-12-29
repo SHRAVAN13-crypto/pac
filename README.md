@@ -7,14 +7,15 @@ A mobile-first Vite + React demo app where a parent can view a child's location 
 | --- | --- | --- | --- |
 | ![Login Screen](docs/screenshot-1-login.png) | ![Parent View](docs/screenshot-2-parent-border.png) | ![Crossing Alert](docs/screenshot-3-alert.png) | ![Child View](docs/screenshot-4-child.png) |
 
-## Download Windows `.exe` & Android `.aab`
+## Download Windows `.exe`, Android `.aab` & `.apk`
 You can download ready-built packages directly from GitHub:
 - **Latest Release:** https://github.com/SHRAVAN13-crypto/pac/releases/latest
-  - **Windows:** `Pac-1.0.0.exe` — double-click to run (no installer needed)
-  - **Android:** `Pac-1.0.0-unsigned.aab` *(or signed `Pac-1.0.0.aab` when signing secrets are added)* — built with Capacitor + Gradle
+  - **Windows:** `Pac-1.0.1.exe` — double-click to run (no installer needed)
+  - **Android APK (install directly on phone):** `Pac-1.0.1.apk`
+  - **Android AAB (Play Store bundle):** `Pac-1.0.1-unsigned.aab` *(or signed `Pac-1.0.1.aab` when signing secrets are added)*
 - Workflows in `.github/workflows/`:
   - `build-exe.yml` — builds the Windows portable `.exe` on `windows-latest`
-  - `build-aab.yml` — builds the Android `.aab` on `ubuntu-latest`
+  - `build-aab.yml` — builds both the Android `.aab` and `.apk` on `ubuntu-latest`
 
 To sign the `.aab` automatically for **Google Play Store**, add these Repository Secrets in GitHub (**Settings → Secrets and variables → Actions**):
 - `ANDROID_KEYSTORE_BASE64`
@@ -23,7 +24,7 @@ To sign the `.aab` automatically for **Google Play Store**, add these Repository
 - `ANDROID_KEY_PASSWORD`
 
 ## Features (v1 — One-Phone)
-- Phone-number login (no OTP or password, stays logged in via `localStorage`)
+- India (`+91`) 10-digit mobile number login & saved numbers (starts with 6–9, no OTP or password, stays logged in via `localStorage`)
 - Switch between **Parent** and **Child** views
 - Leaflet + OpenStreetMap map showing the child's location
 - Child view always displays **"Your location is being shared"**
