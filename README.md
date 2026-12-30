@@ -1,4 +1,4 @@
-# Pac
+# Pac  ( demo )
 
 A mobile-first Vite + React demo app where a parent can view a child's location on an OpenStreetMap map, receive messages, call using saved phone numbers, and optionally set a circular safe border with crossing alerts.
 
