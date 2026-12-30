@@ -222,6 +222,72 @@ textarea {
   font-weight: 700;
 }
 
+.sms-setup-alert {
+  margin: 0 0 14px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  border: 1.5px solid var(--danger-border);
+  color: var(--danger-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+}
+
+.sms-setup-alert strong {
+  font-size: 13.5px;
+}
+
+.sms-setup-alert p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.sms-setup-alert code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+}
+
+.setup-guide {
+  margin: 0 0 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.setup-input {
+  padding: 9px 11px;
+  font-size: 13.5px;
+}
+
+.setup-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.recaptcha-slot {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  overflow-x: auto;
+}
+
+.login-footer-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.footer-config-links {
+  display: flex;
+  gap: 14px;
+}
+
 .otp-demo-label {
   font-size: 11.5px;
   font-weight: 600;
