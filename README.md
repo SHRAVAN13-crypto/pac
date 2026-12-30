@@ -13,9 +13,7 @@ You can download ready-built packages directly from GitHub:
   - **Windows:** `Pac-1.0.5.exe` — double-click to run (no installer needed)
   - **Android APK (install directly on phone):** `Pac-1.0.5.apk`
   - **Android AAB (Play Store bundle):** `Pac-1.0.5-unsigned.aab` *(or signed `Pac-1.0.5.aab` when signing secrets are added)*
-- Workflows in `.github/workflows/`:
-  - `build-exe.yml` — builds the Windows portable `.exe` on `windows-latest`
-  - `build-aab.yml` — builds both the Android `.aab` and `.apk` on `ubuntu-latest`
+- Workflow: `.github/workflows/release.yml` — builds **Android `.aab` & `.apk`** (`ubuntu-latest`) and **Windows `.exe`** (`windows-latest`), then publishes all three together to GitHub Releases.
 
 ### Enable Real SMS OTP (Firebase Phone Auth)
 Demo OTP has been **completely removed** — Pac only sends **real SMS OTP** to Indian (`+91`) numbers via **Firebase Phone Authentication**:
